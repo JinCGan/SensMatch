@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>SensMatch · 跨游戏鼠标灵敏度换算</title>
+<link rel="icon" href="data:image/png;base64,{{icon}}">
+<style>{{style}}</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg aria-hidden="true" width="35" height="35" viewBox="0 0 36 36" fill="none">
+        <circle cx="18" cy="18" r="12.5" stroke="currentColor" stroke-width="3" stroke-dasharray="14.5 5.135" transform="rotate(12 18 18)"/>
+        <path d="M18 1v9m0 16v9M1 18h9m16 0h9" stroke="currentColor" stroke-width="2.8"/>
+        <circle fill="currentColor" cx="18" cy="18" r="3.4"/>
+      </svg>
+      <span>Sens<span>Match</span></span>
+    </div>
+    <h1>跨游戏灵敏度换算</h1>
+    <nav aria-label="工具" data-role="nav" data-height-px="34" data-single-line="true">
+      <button id="calibrate" aria-label="实测校准" data-icon="ruler"><span>实测校准</span></button>
+      <button id="profiles" aria-label="我的方案" data-icon="folder"><span>我的方案</span></button>
+      <button id="help" aria-label="使用说明" title="使用说明" data-icon="help"></button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="toolbar" aria-label="匹配模式">
+    <strong>匹配方式</strong>
+    <div id="modes" class="segments" role="group" aria-label="匹配方式">
+      <button id="turn" data-icon="turn">转身距离</button>
+      <button id="center" data-icon="focus">准星中心</button>
+      <button id="screen" data-icon="screen">屏幕距离</button>
+    </div>
+    <div id="distanceOptions" hidden><input aria-label="中心到水平边缘的比例" id="portion" type="range" min="1" max="100" value="75"><output for="portion" id="portionText">75%</output></div>
+    <span class="hint" id="modeHint"></span>
+    <button id="reset" data-icon="reset" title="还原示例参数">重置</button>
+  </section>
+  <div class="workspace">
+    <div class="inputs">
+      <section class="panel inputCard" aria-labelledby="aTitle" id="aCard"></section>
+      <div class="swapWrap"><button id="swap" aria-label="互换参考游戏与目标游戏" title="互换参考与目标，使用推荐值作为新参考" data-icon="swap"></button></div>
+      <section class="panel inputCard" aria-labelledby="bTitle" id="bCard"></section>
+    </div>
+    <section class="panel results" aria-labelledby="resultTitle">
+      <div class="sectionHead">
+        <h2 id="resultTitle" data-icon="tune">推荐设置</h2>
+        <button id="batch" data-icon="list">全部游戏<span data-icon="right"></span></button>
+      </div>
+      <div id="output" aria-live="polite" aria-atomic="true"></div>
+      <div class="actions">
+        <button id="copy" class="secondary" data-icon="copy">复制参数</button>
+        <button id="save" class="primary" data-icon="bookmark">保存方案</button>
+      </div>
+    </section>
+  </div>
+  <footer><span data-icon="info">适用于未开镜时的水平视角。预设来自公开资料，建议在游戏内实测一圈。</span><button id="method">换算原理<span data-icon="right"></span></button></footer>
+  <p role="alert" id="storageError" hidden>无法写入本地存储，关闭窗口前请复制所需参数。</p>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="modalTop"><h2 id="modalTitle"></h2><button id="close" aria-label="关闭窗口" data-icon="close"></button></div>
+  <div id="modalBody"></div>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<noscript>请使用支持 JavaScript 的浏览器打开此应用。</noscript>
+<script>
+(() => {
+{{scripts}}
+})();
+</script>
+</body>
+</html>

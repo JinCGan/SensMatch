@@ -1,0 +1,13 @@
+.codex/
+.gitignore.local
+.env*
+*.log
+__pycache__/
+node_modules/
+dist/
+SensMatch.exe
+SensMatch.html
+qa/*
+!qa/preview.png
+!qa/game-picker.png
+!qa/all-games.png
