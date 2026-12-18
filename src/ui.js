@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id);
 const esc = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;')
   .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const paths = {
+  library:'M4 4h4v16H4zM10 4h4v16h-4zM16 5l3-1 3 15-3 1z',
   ruler:'M3 15 15 3l6 6L9 21z M6 12l2 2m1-5 3 3m0-6 2 2',
   folder:'M3 19V5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z M3 10h18',
   help:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0 M9 9a3 3 0 1 1 4.4 2.7q-1.4.6-1.4 2 M12 17h.01',
@@ -32,6 +33,8 @@ function icon(key) {
   return `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[key]}"/></svg>`;
 }
 function badge(g) {
+  const artwork=steamArtwork.get(g.steamId || g.steam?.appid);
+  if (g.custom && artwork) return '<img class="badge" data-steam-icon alt="" src="'+artwork+'">';
   if (g.custom) return '<span class="badge customBadge" aria-hidden="true">'+icon('plus')+'</span>';
   const key = g.pubg ? 'pubg' : g.id;
   return '<img class="badge" src="'+gameIcons[key]+'" data-logo="'+esc(key)+'" alt="">';

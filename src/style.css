@@ -215,7 +215,7 @@ input[type="checkbox"] { accent-color: var(--mint); height: 18px; width: 18px; }
   .hint { font-size: 12px; }
   .numbers small { display: none; }
 }
-@media(max-height:820px) and (min-width:941px) {
+@media(max-height:844px) and (min-width:941px) {
   .bar { height: 62px; }
   .toolbar { margin: 18px 0; }
   .panel { padding-block: 16px; }
@@ -288,3 +288,126 @@ input[type="checkbox"] { accent-color: var(--mint); height: 18px; width: 18px; }
   .legend { gap: 8px; }
   .legend b { font-size: 12px; }
 }
+/* The library and parameter review share the calculator's controls and tokens. */
+dialog a, #steam.connected, #openSteam, .pendingLink { color: var(--mint); }
+dialog a { text-underline-offset: 3px; overflow-wrap: anywhere; }
+.steamPicker, .lookupLine, .steamItem, #tagNotice { display:flex; align-items:center; gap:12px; }
+.steamPicker { color:var(--muted); font-size:13px; justify-content:space-between; margin:-5px 0 9px; }
+#openSteam { padding:0 3px; }
+.pendingLink { margin-bottom:10px; white-space:normal; text-align:left; }
+.sources button { min-width:0; }
+#steamAccount input:not([type="checkbox"]) { font-family:var(--mono),var(--ui); }
+input[type="password"] { width:100%; min-width:0; border:1px solid var(--line); background:var(--ink); border-radius:8px; padding:0 13px; height:44px; margin-top:6px; }
+#inventory { border-top:1px solid var(--border); margin-bottom:15px; }
+#steamStatus { margin:12px 0; font-size:13px; }
+#steamSummary { font-size:14px; margin:12px 0; }
+#steamItems { margin:8px 0; max-height:min(34vh,275px); overflow:auto; scrollbar-color:var(--line) transparent; }
+.steamItem { min-height:42px; cursor:pointer; padding:5px; border-radius:7px; color:var(--white); }
+.steamItem:hover, .steamItem:focus-within { background:var(--hover); }
+.steamItem input, .steamItem > small { flex:none; }
+.steamItem span { flex:1; overflow-wrap:anywhere; }
+.steamItem input:checked ~ small { color:var(--mint); }
+#inventory small, #sourcePanel small, .lookupBox small { color:var(--muted); font-size:12px; line-height:1.7; }
+#inventory p, .lookupBox p { font-size:13px; margin:8px 0; }
+#tagNotice, #stopTags { margin-bottom:12px; }
+#tagNotice button, .lookupLine button, #stopTags { font-size:14px; min-height:40px; }
+.replaceHint, .lookupGame { display:block; margin-top:8px; overflow-wrap:anywhere; }
+.lookupBox { padding:12px 14px; background:var(--ink); border-radius:9px; margin-bottom:15px; }
+.lookupLine button { flex:none; }
+#lookupResult { overflow-wrap:anywhere; }
+#lookupResult:not(:empty) { margin-top:10px; }
+.evidence { border-bottom:1px solid var(--border); padding:8px 0; display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px; }
+.evidence span { color:var(--muted); }
+.evidence div { text-align:right; font-family:var(--mono),var(--ui); }
+.evidence small { display:block; font-family:var(--ui); }
+@media(max-width:720px) {
+  nav { gap:2px; }
+  nav button { padding:0 6px; }
+  .sources button { padding:0 3px; }
+}
+@media(max-width:480px) {
+  .lookupLine, #tagNotice { flex-direction:column; gap:7px; align-items:stretch; }
+  .steamItem { gap:7px; }
+  .steamItem span small { display:none; }
+  .steamPicker { gap:3px; font-size:12px; }
+  .gameOption { gap:8px; padding-inline:4px; }
+}
+@media(max-width:345px) {
+  .brand > span { font-size:18px; }
+  .brand svg { width:24px; }
+  nav button { padding:0 4px; }
+}
+.targetsFooter { flex:none; padding:12px var(--pad) 16px; background:var(--panel); border-top:1px solid var(--border); }
+#inventory { scroll-margin-bottom:80px; }
+#inventory button, #inventory input { scroll-margin-bottom:80px; }
+
+/* Steam account setup and saved-account controls */
+.idHead, .accountActions, #resolveBar { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.idHead { min-height:34px; margin-bottom:4px; }
+.idHead label { color:var(--white); font-size:14px; }
+.idHead a, #steamGuide a, #detectSteam, #resolveSteam { font-size:13px; color:var(--mint); }
+#detectSteam, #resolveSteam { padding:0 3px; }
+#steamAccount .accountHint { margin:0 0 8px; font-size:13px; }
+#steamAccount #steamKey { margin-top:0; }
+#steamGuide { margin:3px 0 10px; font-size:13px; }
+#steamGuide summary { line-height:22px; }
+#steamGuide[open] { padding:0 12px 12px; background:var(--ink); border-radius:8px; }
+#steamGuide ol { margin:4px 0 8px; color:var(--muted); padding-left:20px; line-height:1.8; }
+#steamGuide li + li { margin-top:6px; }
+#steamGuide code { color:var(--white); font-family:var(--mono); }
+#resolveBar { margin:0 0 8px; }
+#steamAccount .remember { margin:14px 0 3px; cursor:pointer; }
+.remember input { margin:0; flex:none; }
+#rememberInfo { display:block; margin:0 0 12px 26px; }
+.accountCard { padding:14px 16px 8px; border:1px solid var(--border); border-radius:10px; background:var(--ink); }
+.accountCard .sectionHead { flex-wrap:wrap; justify-content:space-between; gap:8px; }
+.accountCard h3 { margin:0; font-family:var(--mono),var(--ui); }
+.accountCard span { display:flex; align-items:center; gap:5px; font-size:13px; }
+.accountCard p { font-size:13px; margin:8px 0 12px; }
+.accountActions { margin-top:7px; }
+.accountActions button { font-size:13px; padding-inline:3px; }
+#forgetChoice { border-top:1px solid var(--border); padding-top:4px; }
+#cancelEdit { margin-top:5px; }
+@media(max-width:400px) {
+  .idHead { gap:3px; }
+  .idHead label { font-size:13px; }
+  #detectSteam { padding:0; gap:3px; }
+  #detectSteam .icon { display:none; }
+  .accountCard { padding:12px 10px 7px; }
+  .accountActions { gap:3px; }
+}
+/* Fill the initial client area while keeping the two-column layout. */
+@media(min-width:1101px) and (max-width:1232px) {
+  .wrap { width:min(1152px,calc(100% - 32px)); }
+}
+@media(min-width:941px) and (max-height:844px) {
+  .toolbar { margin-block:clamp(8px,calc(18px + (100vh - 763px) / 4),38px); }
+  .bar { height:clamp(52px,calc(62px + (100vh - 763px) / 4),82px); }
+  footer { padding-bottom:clamp(5px,calc(10px + (100vh - 763px) / 4),30px); }
+}
+@media(min-width:941px) and (max-height:737px) {
+  .inputCard { gap:9px; }
+  .panel { padding-block:12px; }
+  .plot { max-width:350px; }
+  .numbers { padding-block:10px; }
+}
+dialog .providers { background:transparent; padding:0 0 6px; border:none; border-bottom:1px solid var(--line); border-radius:0; gap:12px; }
+.providers button { border-radius:0; flex:1; font-weight:600; }
+.providers button[aria-pressed="true"] { background:transparent; border-color:transparent; border-bottom:2px solid var(--mint); }
+.clientButtons { display:flex; gap:10px; flex-wrap:wrap; margin:10px 0; }
+.clientButtons button { flex:1; min-width:180px; }
+#visitClient { font-size:13px; }
+#clientArea .clientNote, #clientArea small { font-size:12px; color:var(--muted); line-height:1.65; }
+#clientArea .sectionHead { justify-content:space-between; }
+#clientArea .sectionHead h3 { margin:8px 0; font-size:14px; }
+#clientArea details { margin:8px 0; }
+#clientNames { display:block; width:100%; background:var(--ink); border:1px solid var(--line); border-radius:8px; resize:vertical; color:var(--white); padding:10px; font:14px var(--ui); margin:8px 0; }
+#clientItems { max-height:200px; overflow:auto; margin-bottom:8px; }
+#clientFeedback { font-size:13px; line-height:1.7; }
+#clientArea button, #clientArea input, #clientNames { scroll-margin-bottom:85px; }
+@media(max-width:480px) {
+  dialog .providers { gap:0; }
+  .providers button { padding-inline:1px; }
+}
+
+.steamItem input[type="checkbox"] { width:24px; height:24px; }

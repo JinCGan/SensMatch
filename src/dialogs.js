@@ -2,9 +2,13 @@
 
 function openModal(title,html,size='') {
   const dialog=$('modal');
+  dialog.onclose=null;
   dialog.className=size;
   $('modalTitle').textContent=title;
+  dialog.querySelector(':scope > .targetsFooter')?.remove();
   $('modalBody').innerHTML=html;
+  const footer=$('modalBody').querySelector('.targetsFooter');
+  if(footer) dialog.append(footer);
   if(!dialog.open) dialog.showModal();
   else $('close').focus();
   $('modalBody').scrollTop=0;
@@ -14,20 +18,25 @@ function pairs(rows) {
   return '<dl>'+rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')+'</dl>';
 }
 function chooseGame(key) {
-  const list=[...db.custom,...games];
+  const list=key==='b'?targetList():[...db.custom,...games];
   openModal(key==='a'?'选择参考游戏':'选择目标游戏',`
+    ${key==='b'?`<div class="steamPicker"><span>${allSelected().length?'已选 '+allSelected().length+' 款 · 优先显示':'自动补充 FPS / TPS'}</span>
+      <button id="openSteam">${icon('library')}游戏库 ${icon('right')}</button></div>`:''}
     <div class="search"><input type="search" id="search" autocomplete="off" aria-label="搜索游戏" placeholder="搜索名称或缩写，如 CS2、PUBG"></div>
     <div id="gameList"></div>
     <button class="secondary wide" id="create">${icon('plus')}实测校准或自定义游戏</button>`);
+  if(key==='b') $('openSteam').onclick=showSteam;
   const filter=()=>{
     const query=$('search').value.trim().toLowerCase();
     $('gameList').innerHTML=list.map((g,i)=>{
-      if(![g.name,g.en,g.code,g.id,g.type].join(' ').toLowerCase().includes(query)) return '';
-      return `<button class="gameOption" data-game="${i}">${gameLabel(g)}
+      if(![g.name,g.en,g.code,g.id,g.type,g.steam?.name,g.steam?.appid,g.steam?.type,g.steam?.platforms?.join(' '),g.steam?.names?.join(' ')].join(' ').toLowerCase().includes(query)) return '';
+      return `<button class="gameOption" data-game="${i}" title="${esc(g.name)}">${gameLabel(g.steam && !g.pending?{...g,en:g.steam.platforms.join(' / ')+' · '+g.en}:g)}
         <span class="type">${esc(g.type)}</span>${g.id===state[key].id?icon('check'):''}</button>`;
     }).join('') || '<p>没有找到此游戏，可通过下方按钮添加。</p>';
     for(const el of $('gameList').querySelectorAll('button')) el.onclick=()=>{
-      changeGame(key,list[el.dataset.game].id);
+      const g=list[el.dataset.game];
+      if(g.pending) return calibration(key,g.steam);
+      changeGame(key,g.id);
       closeModal();
       $(key+'Game').focus();
     };
@@ -49,7 +58,7 @@ function showGameInfo(g) {
       ['菜单步长',g.step+unit(g)],
       ['视角类型',axes[g.axis]],
       ['游戏 FOV',fixed(g)?(g.estimate?'估算 ':'固定 ')+g.fov+'°':g.low+' – '+g.high+'，步长 '+g.tick]
-    ])+`<p>${g.custom?'这是你创建的自定义游戏。':'来自公开资料和社区测量，菜单精度与实际视野可能随版本变化，请以游戏内实测为准。'}</p>`);
+    ])+(g.sources?.length?`<p>校准时参考过 ${g.sources.map(url=>evidenceLinks([url])).join(' · ')}</p>`:'')+`<p>${g.custom?'这是你创建的自定义游戏。':'来自公开资料和社区测量，菜单精度与实际视野可能随版本变化，请以游戏内实测为准。'}</p>`);
 }
 function showDetails() {
   const r=result,b=getSide('b');
@@ -69,6 +78,7 @@ function showDetails() {
 }
 function showAll() {
   const list=games.concat(db.custom), a=getSide('a');
+  const pending=targetList().filter(g=>g.pending).length;
   const rows=list.map(g=>{
     const s=sideFor(g,state.b);
     if(g.id===state.b.id) Object.assign(s,{hs:state.b.hs,mdc:state.b.mdc});
@@ -79,11 +89,13 @@ function showAll() {
   const heads=['游戏','灵敏度','FOV','cm/360°','误差'];
   const description=`参考 ${a.game.name} · 目标 ${state.b.dpi} DPI · ${state.b.ratio} · ${modeName()}`;
   openModal('全部游戏',`<p>${esc(description)}</p>
+    ${pending?`<button id="batchPending" class="pendingLink">游戏库还有 ${pending} 款待校准，暂未参与换算 ${icon('right')}</button>`:''}
     <div class="tableWrap"><table><thead><tr>${heads.map(h=>'<th>'+h+'</th>').join('')}</tr></thead>
     <tbody>${rows.map(({game,values,r},i)=>`<tr><td><button class="inline" data-index="${i}">${badge(game)}${esc(values[0])}${icon('right')}</button></td>
     ${values.slice(1).map((v,n)=>`<td class="${n===3 && (r.limited || Math.abs(r.matchError)>1)?'warn':''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <p>点游戏名切换目标。统一采用菜单步长与自动视野，锁定画幅的游戏使用其固定比例。星号表示估算预设。三角洲行动未选中时按水平倍率 1、MDC 1.33 计算。</p>
     <button class="primary wide" id="copyAll">${icon('copy')}复制全部结果</button>`,'large');
+  if(pending) $('batchPending').onclick=()=>chooseGame('b');
   for(const el of document.querySelectorAll('[data-index]')) el.onclick=()=>{
     state.b=rows[el.dataset.index].s;
     closeModal();
@@ -140,18 +152,19 @@ function showSaved() {
     confirmDeletion(el,()=>{db.custom.splice(i,1);persist();showSaved();});
   };
 }
-function calibration(key) {
+function calibration(key,entry=null) {
   openModal('实测校准',`<p>在游戏里对准远处固定点，水平转动一圈，量出鼠标移动距离。多圈测量请填总角度和总距离。适用于灵敏度与转速成正比的游戏。</p>
   <div class="row extraFields">
-    <div><label for="customName">游戏或模式名称</label><input id="customName" type="text" maxlength="28" placeholder="例如 我的游戏"></div>
+    <div><label for="customName">游戏或模式名称</label><input id="customName" type="text" maxlength="160" value="${esc(entry?.name || '')}" placeholder="例如 我的游戏"></div>
     ${selectBox('applyTo','应用到',key,[['a','参考游戏'],['b','目标游戏']])}
   </div>
+  ${lookupPanel(entry)}
   <div class="segments" id="calModes">
     <button id="measure" aria-pressed="true">测量距离</button><button id="manualYaw" aria-pressed="false">已知偏航系数</button>
   </div>
   <div class="row extraFields">
     ${fieldInput('calDpi','测量时的 DPI',state[key].dpi)}
-    ${fieldInput('calSens','测量时的灵敏度',1)}
+    ${fieldInput('calSens','当前游戏灵敏度',entry?'':1)}
   </div>
   <div id="measuring" class="row extraFields">
     ${fieldInput('calAngle','转动角度',360,{suffix:'°'})}
@@ -159,8 +172,8 @@ function calibration(key) {
   </div>
   <div id="yawSetting" hidden>${fieldInput('calYaw','偏航系数（灵敏度为 1 时每计数的度数）','')}</div>
   <div class="row extraFields" id="knownFov">
-    ${selectBox('calAxis','视野类型','horizontal',Object.entries(axes).filter(([v])=>v!=='apex'))}
-    ${fieldInput('calFov','当前游戏 FOV',90,{suffix:'°'})}
+    ${selectBox('calAxis','视野类型',entry?'':'horizontal',[...(entry?[['','请选择基准']]:[]),...Object.entries(axes).filter(([v])=>v!=='apex')])}
+    ${fieldInput('calFov','当前游戏 FOV',entry?'':90,{suffix:'°'})}
   </div>
   <label class="checkbox"><input id="measureView" type="checkbox">不知道 FOV，测量当前水平视野</label>
   <div id="edgeGroup" hidden>
@@ -169,6 +182,7 @@ function calibration(key) {
   </div>
   <details id="limits">
     <summary>菜单范围与步长</summary>
+    <p>初始范围和步长是通用值，请按当前游戏菜单修改。FOV 固定时沿用填写的视野。</p>
     <div class="row bottomFields">
       ${fieldInput('sensMin','灵敏度下限',0.001)}
       ${fieldInput('sensMax','上限',100)}
@@ -184,6 +198,7 @@ function calibration(key) {
   <p id="calMessage" role="status"></p>
   <button class="primary wide" id="applyCal">保存并应用</button>`,'medium');
   let manual=false;
+  const lookupSources=attachLookup(entry,setManual,preview);
   function custom() {
     const val=(id,label,min=0.000001,max=10000)=>engine.number($(id).value,label,min,max);
     const dpi=val('calDpi','DPI',1,200000),sens=val('calSens','灵敏度');
@@ -191,6 +206,7 @@ function calibration(key) {
     const min=val('sensMin','灵敏度下限'),max=val('sensMax','灵敏度上限',min),step=val('sensStep','灵敏度步长');
     if(sens<min || sens>max || max-min<step-1e-10) throw new Error('请检查菜单范围、步长和当前灵敏度');
     const measured=$('measureView').checked;
+    if(!measured && !$('calAxis').value) throw new Error('请选择视野类型，或测量水平视野');
     const fov=measured?engine.measuredFov(dpi,sens,yaw,$('calEdge').value):val('calFov','FOV',1,179);
     const variable=!measured && $('allowFov').checked;
     const low=variable?val('fovMin','视野下限',1,fov):fov;
@@ -199,7 +215,7 @@ function calibration(key) {
     if(variable && high-low<tick-1e-10) throw new Error('视野范围必须至少包含一个步长');
     const name=$('customName').value.trim() || '自定义游戏 '+(db.custom.length+1);
     return {dpi,g:{id:'custom-'+Date.now(),name,en:'自定义 · 线性',type:'自定义',code:'＋',color:'mint',
-      custom:true,axis:measured?'horizontal':$('calAxis').value,estimate:measured,fov,low,high,tick,yaw,sens,min,max,step,
+      custom:true,steamId:entry?.appid,libraryKey:entry?.key,sources:lookupSources(),axis:measured?'horizontal':$('calAxis').value,estimate:measured,fov,low,high,tick,yaw,sens,min,max,step,
       tip:'仅适用于线性灵敏度。加速、倍率或视角行为变化后请重新测量。'}};
   }
   function preview(submit=false) {
@@ -209,6 +225,7 @@ function calibration(key) {
       msg.className='good';
       msg.textContent='偏航系数 '+Number(g.yaw.toPrecision(8))+' · '+approx(engine.cm(g,g.sens,dpi,g.fov))+' cm/360°'+(g.estimate?' · 水平视野约 '+g.fov+'°':'');
       if(submit) {
+        if(entry && db.custom.some(x=>(entry.appid && x.steamId===entry.appid)||(entry.key && entry.key===x.libraryKey))) throw new Error('该游戏已有校准，请在目标列表中选择');
         if(db.custom.concat(games).some(x=>x.name===g.name)) throw new Error('该名称已存在，请使用新名称');
         const key=$('applyTo').value;
         db.custom.push(g);
@@ -257,9 +274,11 @@ function helpDialog() {
     <p>两边默认同步 DPI。点击「同步」后可独立设置。可调视野默认自动匹配，点击「自动」切到手动。固定或估算 FOV 无需填写。按推荐档位在游戏内设置，点击「匹配误差」查看详情。</p>
     <h3>如何选择匹配方式</h3>
     <p>要保持转一圈的距离，选「转身距离」。更在意小范围微调，选「准星中心」。要让移动到画面中某个位置所需的鼠标距离相同，选「屏幕距离」，100% 指从中心到水平边缘。</p>
+    <h3>接入游戏平台</h3>
+    <p>在「游戏库」切换 Steam、Epic 和 EA。Steam 可同步账号或导入文件，Epic 和 EA 在官方客户端登录后读取本机安装记录。FPS 和 TPS 会自动加入目标列表，你也可以手动勾选。点击「待校准」可测量参数，或在桌面版用 Codex 查询资料，核对后再填入。</p>
     <h3>实测与保存</h3>
     <p>预设是社区近似值。关闭鼠标加速，固定倍率和镜头模式，量一圈复核。第三人称相机偏移、角色技能、动态视野、开镜及非线性加速都可能改变手感。实测校准仅适用于线性灵敏度，PUBG 请用内置指数预设。</p>
-    <p>参数与命名方案仅保存在本机。清除浏览器数据或更换入口可能影响读取。程序不会读取或修改游戏文件。</p>
+    <p>参数与命名方案仅保存在本机。清除浏览器数据或更换入口可能影响读取。本机扫描只读安装记录和缓存，不改动游戏。</p>
     <button class="secondary wide" id="explain">查看换算原理</button>`,'medium');
   $('explain').onclick=methodDialog;
 }

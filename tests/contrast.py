@@ -40,7 +40,7 @@ with sync_playwright() as p:
     page=browser.new_page(offline=True)
     page.goto((ROOT/'SensMatch.html').as_uri())
     unique={}
-    for trigger in [None,'#aGame','#calibrate','#batch','#save','#help','#more','#profiles']:
+    for trigger in [None,'#steam','#bGame','#aGame','#calibrate','#batch','#save','#help','#more','#profiles']:
         if trigger:
             page.click(trigger)
         for pair in page.evaluate(EXTRACT):

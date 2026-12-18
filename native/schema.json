@@ -1,0 +1,112 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "game": {
+      "type": "string"
+    },
+    "appid": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "model": {
+      "type": "string",
+      "enum": [
+        "linear",
+        "nonlinear",
+        "unknown",
+        "conflict"
+      ]
+    },
+    "yaw": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "yawSource": {
+      "type": "string"
+    },
+    "axis": {
+      "type": "string",
+      "enum": [
+        "horizontal",
+        "vertical",
+        "h43",
+        "h169",
+        "unknown"
+      ]
+    },
+    "fov": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "fovMin": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "fovMax": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "fovStep": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "fovSource": {
+      "type": "string"
+    },
+    "sensMin": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "sensMax": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "sensStep": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "sensSource": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "game",
+    "appid",
+    "model",
+    "yaw",
+    "yawSource",
+    "axis",
+    "fov",
+    "fovMin",
+    "fovMax",
+    "fovStep",
+    "fovSource",
+    "sensMin",
+    "sensMax",
+    "sensStep",
+    "sensSource",
+    "note"
+  ]
+}

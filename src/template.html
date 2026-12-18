@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src http://127.0.0.1:*; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>SensMatch · 跨游戏鼠标灵敏度换算</title>
 <link rel="icon" href="data:image/png;base64,{{icon}}">
 <style>{{style}}</style>
@@ -21,6 +21,7 @@
     </div>
     <h1>跨游戏灵敏度换算</h1>
     <nav aria-label="工具" data-role="nav" data-height-px="34" data-single-line="true">
+      <button id="steam" aria-label="游戏库" data-icon="library"><span>游戏库</span></button>
       <button id="calibrate" aria-label="实测校准" data-icon="ruler"><span>实测校准</span></button>
       <button id="profiles" aria-label="我的方案" data-icon="folder"><span>我的方案</span></button>
       <button id="help" aria-label="使用说明" title="使用说明" data-icon="help"></button>

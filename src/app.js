@@ -252,6 +252,7 @@ function start() {
   $('calibrate').onclick=()=>calibration('b');
   $('profiles').onclick=showSaved;
   $('help').onclick=helpDialog;
+  setupLibrary();
   $('method').onclick=methodDialog;
   render();
 }

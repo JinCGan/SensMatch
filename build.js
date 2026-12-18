@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { games } = require('./src/games');
 const read = p => fs.readFileSync(path.join(__dirname,p),'utf8');
-const files = ['games','engine','ui','app','dialogs'];
+const files = ['games','engine','library','research','ui','app','desktop','platforms','steam-account','lookup','dialogs'];
 
 // Use original pixels from the publisher's icon. Prefer the embedded 256px
 // PNG. For bitmap-only ICOs, keep a single high-DPI frame with its ICO header.

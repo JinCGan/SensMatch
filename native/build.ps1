@@ -21,12 +21,14 @@ if ([IO.Path]::GetExtension($out) -ne '.exe') { throw 'OutputPath must end in .e
 
 $options = @(
     '/nologo', '/target:winexe', '/optimize+', '/platform:anycpu', '/codepage:65001',
-    '/reference:System.Windows.Forms.dll',
+    '/reference:System.Windows.Forms.dll', '/reference:System.Security.dll', '/reference:System.Web.Extensions.dll',
+    "/resource:$(Join-Path $PSScriptRoot 'schema.json'),SensMatch.schema.json",
     "/resource:$($html.FullName),SensMatch.html", "/out:$out"
 )
 if ((Test-Path -LiteralPath $IconPath -PathType Leaf) -or $PSBoundParameters.ContainsKey('IconPath')) {
     $options += "/win32icon:$((Get-Item -LiteralPath $IconPath).FullName)"
 }
-& $compiler @options (Join-Path $PSScriptRoot 'Launcher.cs')
+$sources = 'Launcher.cs', 'LocalBridge.cs', 'SteamLibrary.cs', 'SteamAccount.cs', 'WindowFit.cs', 'PlatformClients.cs', 'CodexQuery.cs' | ForEach-Object { Join-Path $PSScriptRoot $_ }
+& $compiler @options @sources
 if ($LASTEXITCODE -ne 0) { throw "C# compiler failed (exit $LASTEXITCODE)." }
 Get-Item -LiteralPath $out

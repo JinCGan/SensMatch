@@ -1,8 +1,10 @@
 # SensMatch 跨游戏鼠标灵敏度校准
 
-[下载 Windows 便携包](https://github.com/JinCGan/SensMatch/releases/latest/download/SensMatch-Windows.zip) · [查看发布版本](https://github.com/JinCGan/SensMatch/releases)
+[下载多平台预览版 v1.1.0-preview.1](https://github.com/JinCGan/SensMatch/releases/download/v1.1.0-preview.1/SensMatch-Multiplatform-preview.zip) · [下载 Windows 稳定版](https://github.com/JinCGan/SensMatch/releases/latest/download/SensMatch-Windows.zip) · [查看发布版本](https://github.com/JinCGan/SensMatch/releases)
 
-解压后，在 Windows 上双击 `SensMatch.exe` 打开独立窗口。计算、预设和图标都已内嵌，使用本机 Edge 或 Chrome，无需安装开发环境或启动服务。也可以用浏览器直接打开 `SensMatch.html`。
+解压后，在 Windows 上双击 `SensMatch.exe` 打开独立窗口。计算、预设和图标都已内嵌，使用本机 Edge 或 Chrome，无需安装开发环境。也可以用浏览器直接打开 `SensMatch.html` 做离线换算。
+
+预览版 EXE 启动时会根据实际显示比例、屏幕工作区和页面内容调整新窗口，避免 Edge 或 Chrome 沿用上次的空白区域。启动结束后可自由调整大小。已打开的窗口和单独打开的 HTML 不受影响。开发者可在 PowerShell 7 中运行 `./tests/window.ps1`，以两个临时应用窗口检查真实尺寸和窗口间隔离。测试需要屏幕工作区容纳完整界面，另有至少 100 像素可供临时增高。
 
 ![主界面示例](qa/preview.png)
 
@@ -17,6 +19,20 @@
 5. 点「保存方案」命名，在「我的方案」中恢复。两张卡之间的箭头会用当前推荐设置作为新参考。重置只恢复示例参数。
 
 示例使用 CS2、800 DPI、1.25、16:9，对应每圈 41.56 cm。换至相同 DPI 的无畏契约，推荐灵敏度 0.393，取整后每圈约 41.55 cm，视野固定为 103°。这是示例，第一次使用请填入你自己的设置。
+
+## 多平台游戏库和 Codex 查询（开发版）
+
+此功能包含在当前源码构建及多平台预览包中。已发布的 v1.0.0 未包含此功能。
+
+1. 双击 `SensMatch.exe`，打开「游戏库 → Steam」并点「扫描本机 Steam 库」。首次连接后，每次启动都会在本机刷新已安装的游戏，无需账号密钥。
+2. 打开「查看目标游戏」。已有预设直接换算，缺参数的游戏会标为「待校准」。可以在库里手动勾选漏掉的游戏，或取消误判。
+3. 点击待校准游戏，按实测距离校准，或用「Codex 联网查询」查找偏航系数、视野基准和菜单范围。核对来源并确认填入后，按游戏内的当前值补全，再点「保存并应用」。
+
+首次同步 Steam 账号时，点「读取本机 ID」或展开「SteamID 查询向导」，输入个人 Web API Key 并点「保存并同步账号游戏」。默认使用 Windows 当前用户加密保存一组凭据。再次打开可一键同步，也可更换或忘记凭据。共用电脑建议取消勾选，仅本次使用。
+
+在「游戏库」切换到 Epic Games 或 EA，点击登录按钮进入相应官方客户端。返回后扫描本机已安装的游戏。未安装或未识别的游戏可粘贴名称补充。两个平台的网页登录不会将完整云端库授权给 SensMatch。各平台可独立断开，识别为同一游戏的条目会合并平台标签、目标位置与校准，不会在批量换算中按平台分别计算。
+
+独立 HTML 支持「文件导入」。详见 [Steam 库和 Codex 使用说明](docs/Steam与Codex.md)，包括数据去向、支持范围和常见问题。
 
 ## 匹配方式
 
@@ -41,21 +57,21 @@
 
 各预设的假设、争议、资料链接和算例见 [FPS](docs/FPS.md)、[TPS](docs/TPS.md) 与 [换算依据](docs/参数依据.md)。请特别留意三角洲行动的水平倍率和 MDC，PUBG 的视角模式，以及菜单的实存精度。
 
-EXE 将内嵌页面保存在 `%LOCALAPPDATA%\SensMatch\SensMatch.html`。当前参数、自定义游戏和方案保存在浏览器本地存储。请固定使用同一入口及浏览器配置，更换文件路径或清除浏览器数据可能导致旧方案无法读取。应用不会读取或修改游戏文件。可用「复制参数」另存重要设置。
+EXE 将内嵌页面保存在 `%LOCALAPPDATA%\SensMatch\SensMatch.html`。当前参数、自定义游戏和方案保存在浏览器本地存储。请固定使用同一入口及浏览器配置，更换文件路径或清除浏览器数据可能导致旧方案无法读取。本机扫描只读安装记录及客户端缓存，不写入游戏目录。主动读取 SteamID 时会查询活跃客户端账号编号。可用「复制参数」另存重要设置。
 
 ## 源码与验证
 
 仅开发和复测需要以下命令。常规使用直接双击 EXE 即可。
 
 ```powershell
-node --test tests/engine.test.js
+node --test tests/*.test.js
 node build.js
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\native\build.ps1
 ```
 
 `src/games.js` 定义预设，`src/engine.js` 负责计算，界面由 `src/template.html`、`src/style.css` 及其余脚本组成。图标可通过 `native/icon.ps1` 重新生成。构建仅依赖 Node.js 和 Windows .NET Framework 自带的 C# 编译器。
 
-浏览器复测脚本为 `python tests/interaction.py` 和 `python tests/visual.py`。需另有 Playwright 与 Edge。视觉检查还要 axe-core 与前端技能的 browser_qa.py，具体路径可通过 `--help` 查看。
+Windows 集成测试运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\native.ps1`。浏览器复测脚本为 `python tests/interaction.py`、`python tests/steam_flow.py` 和 `python tests/visual.py`。需另有 Playwright 与 Edge。视觉检查还要 axe-core 与前端技能的 browser_qa.py，具体路径可通过 `--help` 查看。
 
 ## 许可与第三方资源
 

@@ -53,7 +53,7 @@ internal static class Launcher
         return url;
     }
 
-    private static void Open(string url)
+    private static void Open(string url, LocalBridge bridge)
     {
         string[] browsers = {
             @"Microsoft\Edge\Application\msedge.exe",
@@ -73,13 +73,15 @@ internal static class Launcher
                 if (!File.Exists(exe)) continue;
                 try
                 {
+                    if (bridge != null) bridge.Sizing = new WindowFit();
                     Process.Start(new ProcessStartInfo(exe,
-                        "--app=\"" + url + "\" --window-size=1240,860") { UseShellExecute = false });
+                        "--app=\"" + url + "\" --window-size=1200,812") { UseShellExecute = false });
                     return;
                 }
                 catch (Win32Exception) { /* Try the next browser, then the file association. */ }
             }
         }
+        if (bridge != null) bridge.Sizing = null;
         Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
     }
 
@@ -90,7 +92,12 @@ internal static class Launcher
         {
             string root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             if (string.IsNullOrEmpty(root)) throw new IOException("找不到本地应用数据目录。");
-            Open(Extract(Path.Combine(root, "SensMatch")));
+            string url = Extract(Path.Combine(root, "SensMatch"));
+            using (var bridge = LocalBridge.Start())
+            {
+                Open(bridge == null ? url : url + bridge.Fragment, bridge);
+                if (bridge != null) bridge.Run();
+            }
             return 0;
         }
         catch (Exception e)
